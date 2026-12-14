@@ -22,7 +22,17 @@ def try_create():
     )
     with urllib.request.urlopen(req, timeout=5) as resp:
         body = json.loads(resp.read())
-        return resp.status, body
+    return resp.status, body
+
+
+def try_count():
+    req = urllib.request.Request(
+        f"{BASE_URL}/api/todos/count",
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        body = json.loads(resp.read())
+    return resp.status, body
 
 
 def main():
@@ -31,8 +41,12 @@ def main():
         try:
             status, body = try_create()
             if status == 201 and body.get("title") == "Buy groceries":
-                print("TEST PASSED:", body)
-                return 0
+                count_status, count_body = try_count()
+                if count_status == 200 and isinstance(count_body.get("count"), int):
+                    print("TEST PASSED:", body, count_body)
+                    return 0
+                print("TEST FAILED: unexpected count response", count_status, count_body)
+                return 1
             print("TEST FAILED: unexpected response", status, body)
             return 1
         except urllib.error.URLError as exc:
