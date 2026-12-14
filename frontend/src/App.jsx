@@ -84,6 +84,7 @@ export default function App() {
       ) : (
         <TodoList todos={todos} onToggle={handleToggle} onDelete={handleDelete} />
       )}
-    </main>
+          <footer>Built by Yonatan</footer>
+</main>
   )
 }
